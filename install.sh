@@ -128,7 +128,7 @@ sed -i 's/^#export ZRAMEN_QUIET=.*/export ZRAMEN_QUIET=1/' /etc/sv/zramen/conf
 
 sed -i '/^if \[ -x \/sbin\/dmraid/,/^if \[ -x \/usr\/bin\/zpool/{/zpool/!s/^/#/}' /etc/runit/core-services/03-filesystems.sh
 
-zfs set org.zfsbootmenu:commandline="quiet apparmor=1 security=apparmor" zroot/ROOT
+zfs set org.zfsbootmenu:commandline="quiet apparmor=1 lsm=landlock,yama,apparmor,bpf" zroot/ROOT
 zfs set org.zfsbootmenu:keysource="zroot/ROOT/void" zroot
 
 cat << 'EOF' >/etc/sanoid/sanoid.conf
