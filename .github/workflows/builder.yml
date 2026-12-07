@@ -18,6 +18,7 @@ jobs:
             xbps-install -y bash git lzo e2fsprogs dosfstools
             git clone https://github.com/void-linux/void-mklive
             cd void-mklive
+            cp ../keys/*.plist keys/
             mkdir -p includedir/root
             cp ../install.sh includedir/root/
             cp ../wifi.sh includedir/root/
