@@ -158,11 +158,9 @@ mount /boot/efi
 mkdir -p /boot/efi/EFI/{ZBM,BOOT}
 cd /boot/efi/EFI/ZBM
 curl -f --retry 10 --retry-delay 3 --retry-all-errors --connect-timeout 10 -LO https://github.com/zbm-dev/zfsbootmenu/releases/download/v3.1.0/zfsbootmenu-release-x86_64-v3.1.0-linux6.18.EFI
-curl -f --retry 10 --retry-delay 3 --retry-all-errors --connect-timeout 10 -LO https://github.com/zbm-dev/zfsbootmenu/releases/download/v3.1.0/sha256.txt
-sha256sum -c --ignore-missing sha256.txt
+echo '0a2a192de90be4935c21a810f9e5281f0cbf625a76b2d6e9125c39c13becfe83  zfsbootmenu-release-x86_64-v3.1.0-linux6.18.EFI' | sha256sum -c -
 mv zfsbootmenu-release-x86_64-v3.1.0-linux6.18.EFI VMLINUZ.EFI
 cp -f VMLINUZ.EFI ../BOOT/BOOTX64.EFI
-rm sha256.txt
 
 efibootmgr -c -d /dev/nvme0n1 -p 1 \
   -L "ZFSBootMenu" \
