@@ -20,8 +20,7 @@ jobs:
             cd void-mklive
             cp ../keys/*.plist keys/
             mkdir -p includedir/root
-            cp ../install.sh includedir/root/
-            cp ../wifi.sh includedir/root/
+            cp ../install.sh ../wifi.sh ../nftables.conf includedir/root/
             ./mklive.sh -p "zfs nvme-cli" -I includedir -S "dhcpcd wpa_supplicant"
             for iso in *.iso; do sha256sum "$iso" >"$iso.sha256"; done
             for pkg in glibc zfs; do

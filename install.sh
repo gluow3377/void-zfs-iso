@@ -55,20 +55,42 @@ udevadm trigger
 mkdir -p /mnt/var/db/xbps/keys
 cp /var/db/xbps/keys/* /mnt/var/db/xbps/keys/
 
+packages=(
+  apparmor
+  audit
+  base-system
+  chrony
+  cronie
+  curl
+  efibootmgr
+  elogind
+  fish-shell
+  git
+  neovim
+  NetworkManager
+  opendoas
+  runit-nftables
+  socklog-void
+  wget
+  wpa_supplicant
+  zramen
+)
+
 XBPS_ARCH=x86_64 xbps-install \
   -S -y -R https://repo-fi.voidlinux.org/current \
-  -r /mnt apparmor audit base-system cronie chrony curl efibootmgr elogind fish-shell git neovim NetworkManager opendoas runit-nftables socklog-void wget wpa_supplicant zramen
+  -r /mnt "${packages[@]}"
 
 cp /etc/hostid /mnt/etc
 mkdir /mnt/etc/zfs
 cp /etc/zfs/zroot.key /mnt/etc/zfs
+cp /root/nftables.conf /mnt/etc/nftables.conf
 
 echo 'repository=https://repo-fi.voidlinux.org/current' >/mnt/usr/share/xbps.d/00-repository-main.conf
 echo 'repository=https://repo-fi.voidlinux.org/current/nonfree' >/mnt/usr/share/xbps.d/10-repository-nonfree.conf
 echo 'repository=https://repo-fi.voidlinux.org/current/multilib' >/mnt/usr/share/xbps.d/10-repository-multilib.conf
 echo 'ignorepkg=sudo' >/mnt/usr/share/xbps.d/ignorepkg.conf
 
-cat << 'CHROOT' > /mnt/root/chroot
+cat << 'CHROOT' > /mnt/root/chroot.sh
 #!/bin/bash
 set -euo pipefail
 
@@ -101,27 +123,19 @@ printf '%s\n' \
   'install_items+=" /etc/zfs/zroot.key "' \
   >/etc/dracut.conf.d/zol.conf
 
-xbps-install -Suy intel-ucode sanoid zfs
+packages=(
+  intel-ucode
+  sanoid
+  zfs
+)
+
+xbps-install -Suy "${packages[@]}"
 
 echo void >/etc/hostname
 
 touch /etc/sv/sshd/down
 ln -s /etc/sv/{dbus,NetworkManager,cronie,chronyd,auditd,nftables,socklog-unix,nanoklogd,zramen,sshd} /etc/runit/runsvdir/default/
 touch /var/run/elogind.pid
-
-curl -f --retry 10 --retry-delay 3 --retry-all-errors --connect-timeout 10 -o /etc/nftables.conf -L https://gitlab.archlinux.org/archlinux/packaging/packages/nftables/-/raw/main/nftables.conf
-sed -i '/tcp dport ssh/s/^/#/' /etc/nftables.conf
-sed -i '/tcp dport ssh/a\
-    iifname "virbr0" udp dport 67 accept comment "allow dhcp from vms"\
-    iifname "virbr0" meta l4proto { tcp, udp } th dport 53 accept comment "allow dns from vms"\
-    iifname "incusbr0" udp dport { 67, 547 } accept comment "allow dhcp from incus"\
-    iifname "incusbr0" meta l4proto { tcp, udp } th dport 53 accept comment "allow dns from incus"' /etc/nftables.conf
-sed -i '/hook forward/,/policy drop/{/policy drop/a\
-    iifname "virbr0" accept comment "allow traffic from vms"\
-    oifname "virbr0" ct state {established, related} accept comment "allow replies to vms"\
-    iifname "incusbr0" accept comment "allow traffic from incus"\
-    oifname "incusbr0" ct state {established, related} accept comment "allow replies to incus"
-}' /etc/nftables.conf
 
 sed -i 's/^#export ZRAM_COMP_ALGORITHM=.*/export ZRAM_COMP_ALGORITHM=zstd/' /etc/sv/zramen/conf
 sed -i 's/^#export ZRAMEN_QUIET=.*/export ZRAMEN_QUIET=1/' /etc/sv/zramen/conf
@@ -171,10 +185,10 @@ xbps-reconfigure -fa
 exit
 CHROOT
 
-chmod +x /mnt/root/chroot
-xchroot /mnt /root/chroot
+chmod +x /mnt/root/chroot.sh
+xchroot /mnt /root/chroot.sh
 
-rm /mnt/root/chroot
+rm /mnt/root/chroot.sh
 rm /mnt/etc/resolv.conf
 
 zfs snapshot -r zroot@install
