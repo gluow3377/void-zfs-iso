@@ -133,6 +133,9 @@ xbps-install -Suy "${packages[@]}"
 
 echo void >/etc/hostname
 
+sed -i 's/^\(127\.0\.0\.1.*localhost\)$/\1 void/' /etc/hosts
+sed -i 's/^\(::1.*localhost\)$/\1 void/' /etc/hosts
+
 touch /etc/sv/sshd/down
 ln -s /etc/sv/{dbus,NetworkManager,cronie,chronyd,auditd,nftables,socklog-unix,nanoklogd,zramen,sshd} /etc/runit/runsvdir/default/
 touch /var/run/elogind.pid
