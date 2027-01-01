@@ -143,6 +143,13 @@ touch /var/run/elogind.pid
 sed -i 's/^#export ZRAM_COMP_ALGORITHM=.*/export ZRAM_COMP_ALGORITHM=zstd/' /etc/sv/zramen/conf
 sed -i 's/^#export ZRAMEN_QUIET=.*/export ZRAMEN_QUIET=1/' /etc/sv/zramen/conf
 
+mkdir /etc/sysctl.d
+tee /etc/sysctl.d/99-vm-zram-parameters.conf > /dev/null <<'EOF'
+vm.swappiness = 180
+vm.page-cluster = 0
+EOF
+chmod 644 /etc/sysctl.d/99-vm-zram-parameters.conf
+
 sed -i '/^if \[ -x \/sbin\/dmraid/,/^if \[ -x \/usr\/bin\/zpool/{/zpool/!s/^/#/}' /etc/runit/core-services/03-filesystems.sh
 
 zfs set org.zfsbootmenu:commandline="quiet apparmor=1 lsm=landlock,yama,apparmor,bpf" zroot/ROOT
